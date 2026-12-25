@@ -48,6 +48,14 @@
     h_stormwing: `<path d="M21 12L3 4.5l4 7.5-4 7.5z" fill="currentColor" stroke="none"/><path d="M9 12h7" stroke="#0c1829"/>`,
     h_valkyrie: `<circle cx="12" cy="12" r="8.4" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>`,
     h_phantom: `<path d="M12 3l8.5 9-8.5 9L3.5 12z"/><path d="M12 7.5L15.5 12 12 16.5 8.5 12z" fill="currentColor" stroke="none"/>`,
+    h_glacier: `<path d="M12 2.6l8.2 4.8v9.2L12 21.4 3.8 16.6V7.4z"/><path d="M12 6.5v11M7 9.4l10 5.2M17 9.4L7 14.6"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>`,
+    h_tempest: `<path d="M3 12h18"/><path d="M15.5 7l5 5-5 5"/><path d="M8.5 6L5 9l3.5 3M8.5 12L5 15l3.5 3" opacity=".75"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>`,
+    h_inferno: `<path d="M12 2.5c2.4 4.4 5.9 5.8 5.9 10.2a5.9 5.9 0 0 1-11.8 0c0-2.3 1.1-3.9 2.5-5.1.2 2.2 1.2 3.3 2.2 3.7.1-3.3.7-6 1.2-8.8z"/><path d="M12 18.3a2.5 2.5 0 0 1-2.3-2.5c0-1.3.8-1.9 2.3-3.3 1.5 1.4 2.3 2 2.3 3.3a2.5 2.5 0 0 1-2.3 2.5z" fill="currentColor" stroke="none" opacity=".6"/>`,
+    h_eclipse: `<path d="M15.6 4.2a8.4 8.4 0 1 0 4.2 11.4A6.9 6.9 0 0 1 15.6 4.2z" fill="currentColor" stroke="none"/><circle cx="17.6" cy="6.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="20" cy="10.2" r="1.1" fill="currentColor" stroke="none"/>`,
+    h_overlord: `<path d="M4 17l1.8-8.5 4.2 4.2L12 4.5l2 8.2 4.2-4.2L20 17z"/><path d="M5 20h14"/><circle cx="12" cy="13.6" r="1.4" fill="currentColor" stroke="none"/>`,
+    h_solaris: `<circle cx="12" cy="12" r="4.4" fill="currentColor" stroke="none"/><path d="M12 2.4v3.1M12 18.5v3.1M2.4 12h3.1M18.5 12h3.1M5.2 5.2l2.2 2.2M16.6 16.6l2.2 2.2M18.8 5.2l-2.2 2.2M7.4 16.6l-2.2 2.2"/>`,
+    h_seraphim: `<circle cx="12" cy="5.2" r="2.6"/><path d="M12 9.2V21M12 11.2C9.2 7.4 5.4 7.2 3 9.2c2 1.8 4.6 3 7.2 3.6-2.8 1-4.8 2.8-5.8 5 2.4-.2 5.6-1.4 7.6-3.2M12 11.2c2.8-3.8 6.6-4 9-2-2 1.8-4.6 3-7.2 3.6 2.8 1 4.8 2.8 5.8 5-2.4-.2-5.6-1.4-7.6-3.2"/>`,
+    h_omega: `<path d="M7.2 5.6a8.2 8.2 0 1 0 9.6 0"/><path d="M5.5 18.8h13"/>`,
     /* v2 — content icons */
     drone_attack: `<path d="M12 2.5l8 6.5-8 5-8-5z" fill="currentColor" stroke="none"/><path d="M12 14v4.5M8 21h8"/><circle cx="12" cy="8.8" r="1.8" fill="#0c1829" stroke="none"/>`,
     drone_defense: `<path d="M12 2.8l7.5 3v6c0 4.2-3.1 7.6-7.5 9.4-4.4-1.8-7.5-5.2-7.5-9.4v-6z"/><path d="M8.4 12l2.4 2.4 4.8-5"/>`,
@@ -158,11 +166,19 @@
 
   /* ---------------- Hulls (characters) ---------------- */
   const HULLS = [
-    { id: 'vanguard', name: '뱅가드', en: 'VANGUARD', desc: '균형형 전술 코어', perk: '균형 잡힌 성능', start: 'plasma', cost: 0, colA: '#ffffff', colB: '#2d9bd6', accent: '#5fd8ff', bonus: {}, icon: 'h_vanguard' },
-    { id: 'stormwing', name: '스톰윙', en: 'STORMWING', desc: '번개 특화 제트 윙', perk: '공속 +15% · 이동 +5%', start: 'tesla', cost: 4, colA: '#e6f0ff', colB: '#3d7bff', accent: '#7fe4ff', bonus: { rate: 0.15, spd: 0.05 }, icon: 'h_stormwing' },
-    { id: 'valkyrie', name: '발키리', en: 'VALKYRIE', desc: '화염·폭발 중장갑', perk: '체력 +35% · 공격 +18% · 피해감소 12%', start: 'shotgun', cost: 15, colA: '#ffe6c9', colB: '#e06a1f', accent: '#ffb347', bonus: { hp: 0.35, dmg: 0.18, dr: 0.12 }, icon: 'h_valkyrie' },
-    { id: 'phantom', name: '팬텀', en: 'PHANTOM', desc: '바이올렛 쌍날 기체', perk: '치명타 +20% · 공격 +14% · 이동 +12% · 쿨 -8% · 체력 +25% · 피해감소 12%', start: 'boomerang', cost: 60, colA: '#f0e6ff', colB: '#6b3dd6', accent: '#b07bff', bonus: { crit: 0.20, dmg: 0.14, spd: 0.12, cd: 0.08, hp: 0.25, dr: 0.12 }, icon: 'h_phantom' },
-    { id: 'admin', name: 'ADMIN // ZERO', en: 'ADMIN//ZERO', desc: '관리자 전용 기체', perk: '하이퍼 벌컨 시작 · 올스탯 대폭 상승 · 궁극기 가속', start: 'hyper', cost: 0, admin: true, colA: '#ffffff', colB: '#ff3b5c', accent: '#ffd166', bonus: { rate: 0.35, hp: 0.5, crit: 0.2, spd: 0.2 }, icon: 'h_phantom' }
+    { id: 'vanguard', name: '뱅가드', en: 'VANGUARD', tier: 1, desc: '균형형 전술 코어', perk: '균형 잡힌 성능', start: 'plasma', cost: 0, colA: '#ffffff', colB: '#2d9bd6', accent: '#5fd8ff', bonus: {}, icon: 'h_vanguard' },
+    { id: 'stormwing', name: '스톰윙', en: 'STORMWING', tier: 2, desc: '번개 특화 제트 윙', perk: '공속 +15% · 이동 +5%', start: 'tesla', cost: 4, colA: '#e6f0ff', colB: '#3d7bff', accent: '#7fe4ff', bonus: { rate: 0.15, spd: 0.05 }, icon: 'h_stormwing' },
+    { id: 'glacier', name: '글레이셔', en: 'GLACIER', tier: 2, desc: '빙결·감속 특화 크라이오 요격기', perk: '빙결 시작 · 쿨타임 -12% · 공격 +8% · 체력 +10%', start: 'cryo', cost: 8, cond: { type: 'kills', need: 500 }, colA: '#eafcff', colB: '#2e9fcc', accent: '#a8ecff', bonus: { cd: 0.12, dmg: 0.08, hp: 0.10 }, icon: 'h_glacier' },
+    { id: 'valkyrie', name: '발키리', en: 'VALKYRIE', tier: 2, desc: '화염·폭발 중장갑', perk: '체력 +35% · 공격 +18% · 피해감소 12%', start: 'shotgun', cost: 15, colA: '#ffe6c9', colB: '#e06a1f', accent: '#ffb347', bonus: { hp: 0.35, dmg: 0.18, dr: 0.12 }, icon: 'h_valkyrie' },
+    { id: 'tempest', name: '템페스트', en: 'TEMPEST', tier: 3, desc: '레일건 관통·치명 특화 저격 기체', perk: '레일건 시작 · 치명타 +12%p · 치명타 피해 +40% · 공격 +10%', start: 'railgun', cost: 28, cond: { type: 'clear', need: 15 }, colA: '#fff3c9', colB: '#c98a1c', accent: '#ffd166', bonus: { crit: 0.12, critDmg: 0.40, dmg: 0.10 }, icon: 'h_tempest' },
+    { id: 'inferno', name: '인페르노', en: 'INFERNO', tier: 3, desc: '폭발·화염 특화 중화력 기체', perk: '미사일 시작 · 공격 범위 +25% · 공격 +14% · 체력 +15%', start: 'missile', cost: 42, cond: { type: 'boss', need: 5 }, colA: '#ffe0c2', colB: '#c2410c', accent: '#ff7a3d', bonus: { range: 0.25, dmg: 0.14, hp: 0.15 }, icon: 'h_inferno' },
+    { id: 'phantom', name: '팬텀', en: 'PHANTOM', tier: 3, desc: '바이올렛 쌍날 기체', perk: '치명타 +20% · 공격 +14% · 이동 +12% · 쿨 -8% · 체력 +25% · 피해감소 12%', start: 'boomerang', cost: 60, colA: '#f0e6ff', colB: '#6b3dd6', accent: '#b07bff', bonus: { crit: 0.20, dmg: 0.14, spd: 0.12, cd: 0.08, hp: 0.25, dr: 0.12 }, icon: 'h_phantom' },
+    { id: 'eclipse', name: '이클립스', en: 'ECLIPSE', tier: 4, desc: '드론·자석 특화 오비탈 기체', perk: '오비탈 드론 시작 · 획득 범위 +60% · 쿨타임 -10% · 치명타 +10%p', start: 'drone', cost: 90, cond: { type: 'clear', need: 40 }, colA: '#efe8ff', colB: '#5b3bd0', accent: '#b388ff', bonus: { pickup: 0.6, cd: 0.10, crit: 0.10 }, icon: 'h_eclipse' },
+    { id: 'overlord', name: '오버로드', en: 'OVERLORD', tier: 4, desc: '광폭 연사·피버 가속 기체', perk: '공속 +20% · 피버 충전 +50% · 공격 +12% · 체력 +20%', start: 'plasma', cost: 125, cond: { type: 'fever', need: 10 }, colA: '#ffe3e8', colB: '#8a1f3d', accent: '#ff4d7d', bonus: { rate: 0.20, feverP: 0.50, dmg: 0.12, hp: 0.20 }, icon: 'h_overlord' },
+    { id: 'solaris', name: '솔라리스', en: 'SOLARIS', tier: 4, desc: '광역 빔·범위 특화 항성 기체', perk: '레일건 시작 · 공격 범위 +30% · 공격 +15% · 쿨타임 -8%', start: 'railgun', cost: 165, cond: { type: 'clear', need: 60 }, colA: '#fff7d6', colB: '#d98a00', accent: '#ffb347', bonus: { range: 0.30, dmg: 0.15, cd: 0.08 }, icon: 'h_solaris' },
+    { id: 'seraphim', name: '세라핌', en: 'SERAPHIM', tier: 5, desc: '치명·회복·쿨감 올인원 미틱 기체', perk: '치명타 +15%p · 치명타 피해 +50% · 쿨타임 -12% · 재생 +1.5/s · 체력 +20%', start: 'plasma', cost: 220, cond: { type: 'clearLegend', need: 80 }, colA: '#ffffff', colB: '#8a6a2a', accent: '#ffe9a8', bonus: { crit: 0.15, critDmg: 0.5, cd: 0.12, regen: 1.5, hp: 0.20 }, icon: 'h_seraphim' },
+    { id: 'omega', name: '오메가', en: 'OMEGA', tier: 5, desc: '압도적 화력 미틱 플래그십', perk: '하이퍼 벌컨 시작 · 공격 +25% · 공속 +15% · 치명타 +12%p · 궁극기 충전 +50%', start: 'hyper', cost: 300, cond: { type: 'clearOrBoss', need: 100, boss: 25 }, colA: '#ffffff', colB: '#6d28d9', accent: '#f472b6', bonus: { dmg: 0.25, rate: 0.15, crit: 0.12, hp: 0.20, ultGain: 0.5 }, icon: 'h_omega' },
+    { id: 'admin', name: 'ADMIN // ZERO', en: 'ADMIN//ZERO', tier: 99, desc: '관리자 전용 기체', perk: '하이퍼 벌컨 시작 · 올스탯 대폭 상승 · 궁극기 가속', start: 'hyper', cost: 0, admin: true, colA: '#ffffff', colB: '#ff3b5c', accent: '#ffd166', bonus: { rate: 0.35, hp: 0.5, crit: 0.2, spd: 0.2 }, icon: 'h_phantom' }
   ];
 
   /* ---------------- Meta upgrades ---------------- */
@@ -260,7 +276,8 @@
     charger: { hp: 44, spd: 46, dmg: 15, r: 19, xp: 3, gold: 0.08, col: '#ff5a4a', name: '차저 불도저', spr: 'charger', ai: 'charger', desc: '붉은 예고선 뒤 고속 돌진한다.' },
     frostshard: { hp: 22, spd: 48, dmg: 8, r: 13, xp: 2, gold: 0.05, col: '#a8ecff', name: '프로스트 샤드', spr: 'frostshard', ai: 'frost', desc: '맞으면 둔화되는 냉기 투사체를 발사한다.' },
     sniper: { hp: 26, spd: 50, dmg: 12, r: 14, xp: 3, gold: 0.07, col: '#ff5a6a', name: '스나이퍼 트라이앵글', spr: 'sniper', ai: 'sniper', desc: '긴 조준선 뒤 고속 저격을 한다.' },
-    treasure: { hp: 60, spd: 104, dmg: 0, r: 14, xp: 0, gold: 0, col: '#ffd166', name: '골드 트레저 봇', spr: 'treasure', ai: 'treasure', desc: '도망치는 희귀 보너스 봇. 잡으면 골드와 보급 상자!' }
+    treasure: { hp: 60, spd: 104, dmg: 0, r: 14, xp: 0, gold: 0, col: '#ffd166', name: '골드 트레저 봇', spr: 'treasure', ai: 'treasure', desc: '도망치는 희귀 보너스 봇. 잡으면 골드와 보급 상자!' },
+    golden: { hp: 90, spd: 122, dmg: 0, r: 15, xp: 0, gold: 0, col: '#ffd166', name: '황금 드론', spr: 'treasure', ai: 'golden', desc: '5초 카운트다운 링 안에 격파해야 하는 타임어택 보너스 드론.' }
   };
 
   /* ---------------- Sector variants (tier per sector 0..9) ---------------- */
@@ -314,7 +331,20 @@
     { id: 'nano_suit', slot: 'plate', name: '나노 수트', stat: 'regen', vals: [0.5, 1.0, 1.6, 2.5], desc: '초당 체력 재생', fam: 'precision' },
     { id: 'turbo_boot', slot: 'booster', name: '터보 부츠', stat: 'spdP', vals: [2, 4, 6, 10], desc: '이동속도 +%', fam: 'assault' },
     { id: 'magnet_core', slot: 'booster', name: '마그넷 코어', stat: 'pick', vals: [6, 12, 20, 32], desc: '획득 범위 +%', fam: 'precision' },
-    { id: 'expansion_pack', slot: 'booster', name: '익스팬션 팩', stat: 'range', vals: [2, 4, 7, 11], desc: '공격 범위 +%', fam: 'overdrive' }
+    { id: 'expansion_pack', slot: 'booster', name: '익스팬션 팩', stat: 'range', vals: [2, 4, 7, 11], desc: '공격 범위 +%', fam: 'overdrive' },
+    /* ---- v4.0 신규 12종 (슬롯당 3종 × 4슬롯) ---- */
+    { id: 'reaper_cannon', slot: 'weapon', name: '리퍼 캐논', stat: 'critDmg', vals: [8, 15, 25, 38], desc: '치명타 피해 +%', fam: 'precision' },
+    { id: 'piercer', slot: 'weapon', name: '관통 레일', stat: 'bossDmg', vals: [4, 8, 13, 20], desc: '보스 추가 피해 +%', fam: 'assault' },
+    { id: 'fever_core', slot: 'weapon', name: '피버 코어', stat: 'feverP', vals: [6, 12, 20, 30], desc: '피버 게이지 충전 +%', fam: 'overdrive' },
+    { id: 'executioner_grip', slot: 'glove', name: '집행자 그립', stat: 'critDmg', vals: [6, 12, 20, 30], desc: '치명타 피해 +%', fam: 'precision' },
+    { id: 'vamp_gauntlet', slot: 'glove', name: '뱀파이어 건틀렛', stat: 'lifesteal', vals: [1, 2, 3, 5], desc: '처치당 체력 +', fam: 'assault' },
+    { id: 'hunter_glove', slot: 'glove', name: '헌터 글러브', stat: 'bossDmg', vals: [5, 9, 15, 23], desc: '보스 추가 피해 +%', fam: 'precision' },
+    { id: 'leech_plate', slot: 'plate', name: '리치 플레이트', stat: 'lifesteal', vals: [1, 2, 4, 6], desc: '처치당 체력 +', fam: 'assault' },
+    { id: 'scholar_plate', slot: 'plate', name: '학자 플레이트', stat: 'xpP', vals: [5, 10, 16, 25], desc: '경험치 획득 +%', fam: 'precision' },
+    { id: 'gilded_plate', slot: 'plate', name: '황금 플레이트', stat: 'goldP', vals: [5, 10, 16, 25], desc: '골드 획득 +%', fam: 'overdrive' },
+    { id: 'treasure_drive', slot: 'booster', name: '트레저 드라이브', stat: 'goldP', vals: [4, 8, 14, 22], desc: '골드 획득 +%', fam: 'assault' },
+    { id: 'insight_drive', slot: 'booster', name: '인사이트 드라이브', stat: 'xpP', vals: [4, 8, 14, 22], desc: '경험치 획득 +%', fam: 'precision' },
+    { id: 'overdrive_core', slot: 'booster', name: '오버드라이브 코어', stat: 'feverP', vals: [5, 10, 17, 26], desc: '피버 게이지 충전 +%', fam: 'overdrive' }
   ];
   const PULL = {
     gold: { cur: 'gold', cost: 180, rates: [84, 14, 2, 0], pity: 10, pityGrade: 2, label: '골드 상자' },
@@ -356,7 +386,7 @@
     { id: 'legend_craft', tier: 'hero', cores: 8, title: '전설의 장인', name: '전설 합성', desc: '전설 장비 1회 합성' },
     { id: 'no_revive_s30', tier: 'hero', cores: 8, title: '무결점 전술', name: '노부활 S30', desc: '부활 없이 S30 클리어' },
     { id: 'evo4_run', tier: 'hero', cores: 10, title: '쿼드 조합', name: '한 판 4조합', desc: '한 판에 특수무기 4개 완성', goal: 4 },
-    { id: 'hulls_all', tier: 'hero', cores: 8, title: '기체 수집가', name: '전 기체 해금', desc: '전술 기체 4종 모두 해금', goal: 4 },
+    { id: 'hulls_all', tier: 'hero', cores: 8, title: '기체 수집가', name: '전 기체 해금', desc: '전술 기체 12종 모두 해금', goal: 12 },
     { id: 'clear_75', tier: 'hero', cores: 10, title: '최전선', name: 'S75 클리어', desc: 'S75 최종보스 격파' },
     { id: 'equip_epic', tier: 'hero', cores: 5, title: '에픽 헌터', name: '에픽 장비', desc: '에픽 등급 이상 장비 장착' },
     { id: 'clear_100', tier: 'hell', cores: 15, title: '코어 정복자', name: 'S100 클리어', desc: 'S100 최종보스 격파' },
@@ -486,6 +516,13 @@
   ];
   const HIDDEN_MAP = {}; HIDDEN_ITEMS.forEach(h => HIDDEN_MAP[h.id] = h);
 
+  const EQUIP_STAT_TEXT = {
+    atkP: v => '공격력 +' + v + '%', crit: v => '치명타 확률 +' + v + '%p', cd: v => '쿨타임 -' + v + '%',
+    hpP: v => '최대 체력 +' + v + '%', dr: v => '받는 피해 -' + v + '%p', regen: v => '초당 체력 재생 +' + v,
+    spdP: v => '이동속도 +' + v + '%', pick: v => '획득 범위 +' + v + '%', range: v => '공격 범위 +' + v + '%',
+    critDmg: v => '치명타 피해 +' + v + '%', bossDmg: v => '보스 추가 피해 +' + v + '%',
+    lifesteal: v => '처치당 체력 +' + v, goldP: v => '골드 획득 +' + v + '%', xpP: v => '경험치 획득 +' + v + '%', feverP: v => '피버 충전 +' + v + '%'
+  };
   global.ZICON = ZICON;
   global.ZDATA = {
     WEAPONS, PASSIVES, EVOS, HULLS, META, REROLL, SECTORS, ETYPES, VARIANTS, MONSTERS, MONSTER_SECTOR, SECTOR_UNLOCK,
@@ -497,6 +534,6 @@
     RELICS, RELIC_MAP, RELIC_FIELDS, RELIC_TRIGGER, RELIC_MAX_OFFER,
     CAPSULE_RARITIES, CAPSULE_MAP, CAPSULE_IDX, CAPSULE_WEIGHTS, CAPSULE_EVERY, CAPSULE_CHANCE,
     MASTERY_DEF, AWAKEN, MASTERY_HULLS,
-    RIFT, HIDDEN_ITEMS, HIDDEN_MAP
+    RIFT, HIDDEN_ITEMS, HIDDEN_MAP, EQUIP_STAT_TEXT
   };
 })(window);
