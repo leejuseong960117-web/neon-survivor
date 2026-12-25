@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEON ZERO">
 <meta name="theme-color" content="#081322">
-<title>네온 서바이버</title>
+<link rel="icon" type="image/png" href="assets/art/favicon.png">
+<link rel="apple-touch-icon" href="assets/art/apple-touch-icon.png">
+<title>NEON ZERO</title>
 <style>
   :root{
     --bg:#050b16; --panel:rgba(13,26,44,.86); --panel2:rgba(10,20,35,.94);
@@ -117,10 +120,9 @@
   .lb-top{display:flex; gap:6px; align-items:center; flex-wrap:wrap;}
   .lb-titleline{display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:26px;}
   .no-title{font-size:11px; color:var(--tx3);}
-  .logo{text-align:center; margin:10px 0 4px; }
-  .logo-main{font-size:44px; font-weight:900; letter-spacing:2px; line-height:1; color:#f4fbff; text-shadow:0 0 18px rgba(95,216,255,.75), 0 0 46px rgba(60,140,255,.45); font-style:italic;}
-  .logo-main span{display:block; font-size:27px; letter-spacing:11px; color:var(--cyan); margin-top:2px; text-shadow:0 0 16px rgba(95,216,255,.9);}
-  .logo-sub{font-size:12px; letter-spacing:3px; color:#9fc8e8; margin-top:6px; font-weight:700; text-shadow:0 1px 8px rgba(0,0,0,.8);}
+  .logo{text-align:center; margin:6px 0 2px; cursor:pointer; }
+  .logo-img{display:block; width:min(286px, 78vw); height:auto; margin:0 auto; -webkit-user-drag:none; user-select:none; -webkit-user-select:none; filter:drop-shadow(0 0 16px rgba(60,150,255,.30));}
+  .logo-sub{font-size:12px; letter-spacing:3px; color:#9fc8e8; margin-top:2px; font-weight:700; text-shadow:0 1px 8px rgba(0,0,0,.8);}
   .lb-spacer{flex:1 1 60px; min-height:50px;}
   .panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:8px 10px 10px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);}
   .panel-head{display:flex; justify-content:space-between; align-items:baseline; font-size:11px; font-weight:800; color:var(--tx2); margin-bottom:5px;}
@@ -466,12 +468,12 @@
   .ult-btn{ background:radial-gradient(circle at 35% 28%, rgba(40,82,124,.9), rgba(6,14,26,.92) 72%); box-shadow:0 0 24px -4px var(--c, var(--cyan)), inset 0 0 16px rgba(95,216,255,.16); }
   #hud::before{ content:""; position:absolute; left:0; right:0; top:0; height:170px; background:linear-gradient(180deg, rgba(4,10,20,.55), rgba(4,10,20,0)); pointer-events:none; }
   #lobby{ background:linear-gradient(180deg, rgba(5,11,22,.88) 0%, rgba(5,11,22,.30) 24%, rgba(5,11,22,.08) 46%, rgba(5,11,22,.72) 64%, rgba(5,11,22,.95) 80%, rgba(5,11,22,.98) 100%); }
-  .logo-main{ text-shadow:0 0 20px rgba(95,216,255,.85), 0 0 54px rgba(60,140,255,.55); }
+  .logo-img{ filter:drop-shadow(0 0 20px rgba(60,150,255,.38)); }
   .panel{ background:linear-gradient(180deg, rgba(14,30,52,.76), rgba(8,18,34,.86)); box-shadow:0 0 22px -8px rgba(70,170,255,.55), inset 0 1px 0 rgba(255,255,255,.09); }
   .btn-primary{ box-shadow:0 0 26px rgba(80,200,255,.6), inset 0 2px 0 rgba(255,255,255,.6), inset 0 -8px 16px rgba(10,60,100,.35); }
   .btn-ghost{ background:linear-gradient(180deg, rgba(14,30,52,.8), rgba(8,18,34,.88)); }
   @media (max-height: 720px){
-    .logo-main{font-size:36px;} .logo-main span{font-size:22px;} .lb-spacer{min-height:16px;}
+    .logo-img{width:min(232px, 66vw);} .lb-spacer{min-height:16px;}
     .hull{min-height:74px;} .btn-primary{height:50px;}
   }
 </style>
@@ -530,8 +532,8 @@
       <span id="lbShard" class="chip shard hidden"></span>
       <span id="lbDevBadge" class="dev-badge hidden">[DEV] 기록/업적 비적용</span>
     </div>
-    <div class="logo">
-      <div class="logo-main">NEON<span>SURVIVOR</span></div>
+    <div class="logo" id="logoTap">
+      <img class="logo-img" src="assets/art/logo_neon_zero.png" alt="NEON ZERO" draggable="false">
       <div class="logo-sub">다크 네온 SF 서바이벌 로그라이크</div>
     </div>
     <div class="lb-spacer"></div>

@@ -1,4 +1,4 @@
-/* art.js — NEON SURVIVOR v3 raster art manager
+/* art.js — NEON ZERO v3 raster art manager
  * Loads offline local PNG sprites from assets/art/<name>.png (with an embedded data-URI fallback
  * from js/art_assets.js). Every tinted variant / white hit-flash silhouette is pre-baked into an
  * offscreen canvas once and cached, so the render loop only does cheap drawImage calls (no shadowBlur).

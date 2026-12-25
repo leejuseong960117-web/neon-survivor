@@ -1,4 +1,4 @@
-/* game.js — NEON SURVIVOR core engine */
+/* game.js — NEON ZERO core engine */
 (function () {
   'use strict';
   const D = window.ZDATA, ICON = window.ZICON, SPR = window.SPR;

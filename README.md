@@ -1,4 +1,4 @@
-# NEON SURVIVOR
+# NEON ZERO
 
 2D SF 뱀서라이크 미니 게임 (v3.1). 브라우저에서 바로 플레이할 수 있으며, 기록은 각 기기의 브라우저 `localStorage`에 저장됩니다.
 
