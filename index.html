@@ -244,11 +244,11 @@
   /* ---------- sheets ---------- */
   .sheet{position:absolute; left:0; right:0; bottom:0; z-index:40; max-height:86vh; background:var(--panel2); border-radius:20px 20px 0 0; border:1px solid var(--line); border-bottom:none; box-shadow:0 -10px 40px rgba(0,0,0,.65), 0 0 24px rgba(70,160,255,.12); display:flex; flex-direction:column; padding-bottom:var(--safe-b); animation:sheetUp .22s cubic-bezier(.2,1,.4,1); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);}
   @keyframes sheetUp{from{transform:translateY(40px); opacity:.4;} to{transform:translateY(0); opacity:1;}}
-  .sh-head{display:flex; align-items:center; gap:8px; padding:12px 14px 8px; border-bottom:1px solid var(--line2);}
+  .sh-head{flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:12px 14px 8px; border-bottom:1px solid var(--line2);}
   .sh-title{font-size:17px; font-weight:900; color:#f2fbff; flex:1;}
   .sh-chips{display:flex; gap:6px;}
   .sh-x{width:34px; height:34px; border-radius:10px; background:rgba(8,18,34,.9); border:1px solid var(--line); color:var(--tx2); font-size:16px; font-weight:800;}
-  .sh-body{overflow-y:auto; touch-action:pan-y; -webkit-overflow-scrolling:touch; padding:10px 14px 16px; display:flex; flex-direction:column; gap:8px;}
+  .sh-body{flex:1 1 auto; min-height:0; overflow-y:auto; touch-action:pan-y; -webkit-overflow-scrolling:touch; padding:10px 14px 16px; display:flex; flex-direction:column; gap:8px;}
   .sh-note{font-size:10.5px; color:var(--tx3); line-height:1.5;}
 
   /* upgrade rows */
@@ -270,7 +270,7 @@
   .buy.disabled{opacity:.35;}
 
   /* codex */
-  .cx-tabs{display:flex; gap:5px; padding:8px 14px 0; overflow-x:auto; scrollbar-width:none; touch-action:pan-x;}
+  .cx-tabs{flex:0 0 auto; display:flex; align-items:center; gap:5px; padding:8px 14px 6px; overflow-x:auto; scrollbar-width:none; touch-action:pan-x;}
   .cx-tabs::-webkit-scrollbar{display:none;}
   .cx-tabs button{flex:0 0 auto; height:34px; padding:0 12px; border-radius:10px; font-size:12.5px; font-weight:800; background:rgba(8,18,34,.85); border:1px solid var(--line2); color:var(--tx2);}
   .cx-tabs button.on{color:#04121f; background:linear-gradient(180deg,#9be8ff,#3fb4ef); border-color:#c9f4ff;}
