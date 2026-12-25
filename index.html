@@ -77,8 +77,8 @@
   #banner.show{opacity:1; transform:translateY(0) scale(1);}
   .bn-title{font-size:24px; font-weight:900; letter-spacing:.5px; padding:9px 22px; border-radius:14px; background:linear-gradient(180deg,rgba(14,32,56,.94),rgba(8,18,34,.94)); border:1.5px solid var(--cyan); color:#f2fbff; box-shadow:0 0 22px rgba(95,216,255,.45), inset 0 0 16px rgba(95,216,255,.15); text-shadow:0 0 12px rgba(95,216,255,.85); display:inline-flex; align-items:center; gap:8px;}
   .bn-title svg{width:22px; height:22px; display:inline-block; vertical-align:middle;}
-  .bn-sub{font-size:14px; font-weight:800; color:#d5ecff; text-shadow:0 1px 8px rgba(0,0,0,.9);}
-  .bn-hint{font-size:12px; color:#9fc8e8; text-shadow:0 1px 8px rgba(0,0,0,.9); max-width:330px;}
+  .bn-sub{font-size:14px; font-weight:800; color:#d5ecff; text-shadow:0 1px 8px rgba(0,0,0,.9); word-break:keep-all;}
+  .bn-hint{font-size:12px; color:#9fc8e8; text-shadow:0 1px 8px rgba(0,0,0,.9); max-width:330px; word-break:keep-all;}
   #banner.sm{top:32vh;}
   #banner.sm .bn-title{font-size:16px; padding:6px 16px; border-color:var(--blue);}
   #banner.sm .bn-sub{font-size:12px;}
@@ -90,6 +90,12 @@
   #banner.evo .bn-title{border-color:var(--gold); color:#fff6d6; box-shadow:0 0 34px rgba(255,209,102,.8), inset 0 0 18px rgba(255,209,102,.25); text-shadow:0 0 14px rgba(255,209,102,.95); animation:evoPop .5s cubic-bezier(.2,1.6,.4,1); font-size:26px;}
   #banner.evo .bn-sub{font-size:22px; font-weight:900; color:#ffe9a8; text-shadow:0 0 16px rgba(255,209,102,.85);}
   #banner.evo .bn-hint{color:#ffe8c2;}
+  /* v4.0.1: OVERDRIVE 배너 — 상단 고정(top 27vh) + 부제 1줄(14px)로 압축해 하단 콤보 팝(#comboPop, top 58vh)과 절대 겹치지 않음 */
+  #banner.evo.od{top:27vh;}
+  #banner.evo.od .bn-sub{font-size:14px; font-weight:800; letter-spacing:0; padding:2px 10px; border-radius:8px; background:rgba(8,14,26,.66);}
+  #banner.evo.od .bn-hint{padding:1px 8px; border-radius:7px; background:rgba(8,14,26,.5);}
+  #comboPop{position:absolute; left:0; right:0; top:58vh; z-index:19; text-align:center; pointer-events:none; opacity:0; transform:translateY(8px) scale(.72); font-weight:900; font-size:27px; letter-spacing:.5px; color:#ffe08a; text-shadow:0 0 16px rgba(255,209,102,.95), 0 2px 0 rgba(4,10,18,.9); -webkit-text-stroke:1px rgba(4,10,18,.55); transition:opacity .16s, transform .2s cubic-bezier(.2,1.6,.4,1);}
+  #comboPop.show{opacity:1; transform:translateY(0) scale(1);}
   @keyframes evoPop{0%{transform:scale(.4); opacity:0;} 60%{transform:scale(1.12);} 100%{transform:scale(1);}}
   #banner.error .bn-title{border-color:#ff3b5c; color:#f2e6ff; background:linear-gradient(180deg,rgba(40,8,58,.96),rgba(20,4,30,.96)); box-shadow:0 0 34px rgba(255,50,90,.75), 0 0 60px rgba(160,80,255,.4); font-family:"Courier New",monospace; animation:glitchShake .14s infinite;}
   #banner.error .bn-sub{color:#d9b8ff; font-family:"Courier New",monospace;}
@@ -619,6 +625,8 @@
     <div class="bn-sub" id="bnSub"></div>
     <div class="bn-hint" id="bnHint"></div>
   </div>
+  <!-- v4.0.1: 콤보 마일스톤 팝(×20/×50/…) — 배너와 수직으로 분리된 고정 위치 -->
+  <div id="comboPop"></div>
 
   <!-- lobby -->
   <div id="lobby" class="overlay">

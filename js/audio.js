@@ -17,6 +17,9 @@
   let enabled = true;
   let bgmEnabled = true;
   const last = {};
+  /* ---------- v4.0.1: iOS Safari / WKWebView 무음(무음 스위치·interrupted) 대응 상태 ---------- */
+  let silentBuf = null;      // 1-sample 무음 AudioBuffer (제스처마다 start(0)로 출력 파이프라인 언락)
+  let unlockCount = 0;       // 진단용: unlock() 호출 횟수
 
   /* ---------- SFX pack state ---------- */
   const buffers = {};       // event name -> AudioBuffer
@@ -195,7 +198,38 @@
     delayWet.connect(master);
   }
 
+  /* v4.0.1 — iOS 17+ Safari / WKWebView: 아이폰 측면 무음 스위치(벨소리 끔)가 켜져 있어도
+     Web Audio가 소리를 내도록 오디오 세션 타입을 'playback'으로 설정한다. */
+  function applyAudioSession() {
+    try {
+      const nav = global.navigator;
+      if (nav && nav.audioSession && nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback';
+    } catch (e) { }
+  }
+
+  /* iOS WebKit 무음 버퍼 언락: 사용자 제스처 안에서 1-sample 무음 버퍼를 즉시 start(0)해
+     suspended / interrupted 상태의 오디오 출력 파이프라인을 깨운다. */
+  function silentKick(c) {
+    if (!c) return;
+    try {
+      if (!silentBuf) silentBuf = c.createBuffer(1, 1, c.sampleRate || 44100);
+      const s = c.createBufferSource();
+      s.buffer = silentBuf;
+      s.connect(c.destination);
+      s.start(0);
+    } catch (e) { }
+  }
+
+  function resumeContext(c) {
+    if (!c) return;
+    try {
+      const pr = c.resume();
+      if (pr && typeof pr.catch === 'function') pr.catch(function () { });
+    } catch (e) { }
+  }
+
   function ensure() {
+    applyAudioSession();
     if (!ctx) {
       const AC = global.AudioContext || global.webkitAudioContext;
       if (!AC) return null;
@@ -206,10 +240,28 @@
         ctx = c;
       } catch (e) { ctx = null; master = null; return null; }
     }
-    if (ctx.state !== 'running') {
-      try { const pr = ctx.resume(); if (pr && typeof pr.catch === 'function') pr.catch(function () { }); } catch (e) { }
-    }
+    if (ctx.state !== 'running') resumeContext(ctx);
     return ctx;
+  }
+
+  /* v4.0.1 — 백그라운드/잠금 복귀: iOS는 컨텍스트가 suspended 또는 interrupted가 된다.
+     복귀 시 재개를 시도하고, BGM 모드가 살아 있으면 타이머(gain·모드 그대로)를 다시 보장한다.
+     (잠금 해제 후 완전히 풀리는 것은 다음 사용자 제스처의 unlock()이 담당) */
+  function onAudioReturn() {
+    applyAudioSession();
+    if (!ctx) return;
+    if (ctx.state !== 'running') resumeContext(ctx);
+    if (BGM.mode !== 'off' && bgmEnabled && BGM_MODES[BGM.mode]) {
+      if (!BGM.timer) bgmApplyMode();
+      else { BGM.nextT = ctx.currentTime + 0.05; }
+    }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) onAudioReturn(); });
+  }
+  if (global.addEventListener) {
+    global.addEventListener('pageshow', function () { onAudioReturn(); });
+    global.addEventListener('focus', function () { onAudioReturn(); });
   }
 
   /* ================= PROCEDURAL VOICES (fallback + hybrid layers) ================= */
@@ -867,15 +919,23 @@
     diag: {},
     setEnabled: function (v) { enabled = !!v; },
     unlock: function () {
+      applyAudioSession();
       if (!ensure()) return false;
+      unlockCount++;
+      // iOS WebKit: resume()만으로는 suspended/interrupted가 안 풀릴 때가 있어
+      // 제스처 안에서 1-sample 무음 버퍼를 즉시 start(0)한다 (AAC/무음 WAV <audio> 미사용).
+      resumeContext(ctx);
+      silentKick(ctx);
       if (packState === 'idle') loadPack();
       if (BGM.mode !== 'off' && bgmEnabled && !BGM.timer) bgmApplyMode();
       return true;
     },
     play: function (name, opt) {
-      if (!enabled) return false;
-      if (!ensure()) return false;
       opt = opt || {};
+      if (!enabled && !opt.force) return false;
+      applyAudioSession();
+      if (!ensure()) return false;
+      if (ctx.state !== 'running') silentKick(ctx);
       if (packState === 'idle') loadPack();
       let handledByBuffer = false;
       const pkeys = PACK_MAP[name];
@@ -928,7 +988,15 @@
     },
     bgmInfo: function () { return { mode: BGM.mode, enabled: bgmEnabled, on: !!BGM.timer, bpm: BGM.bpm, step: BGM.step }; },
     packInfo: packInfo,
-    loadPack: loadPack
+    loadPack: loadPack,
+    /* v4.0.1 진단/테스트용 */
+    state: function () { return ctx ? ctx.state : 'none'; },
+    needsUnlock: function () { return !ctx || ctx.state !== 'running'; },
+    unlockCount: function () { return unlockCount; },
+    audioSessionType: function () {
+      try { return (global.navigator && global.navigator.audioSession) ? global.navigator.audioSession.type : null; } catch (e) { return null; }
+    },
+    context: function () { return ctx; }
   };
 
   global.Sfx = Sfx;

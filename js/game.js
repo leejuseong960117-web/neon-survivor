@@ -211,7 +211,7 @@
   let hazardPools = [], holes = [], bossPulses = [], bosses = [];
   let grid = new Map();
   let simLog = { evos: [] }, simSeen = {};
-  let curCards = [], bannerT = 0, toastT = 0;
+  let curCards = [], bannerT = 0, toastT = 0, comboPopT = 0;
   let rouT = 0, rouPhase = 0, rouResult = null, rouLastCycle = -1;
   let keys = { left: false, right: false, up: false, down: false };
   let input = { active: false, id: null, ox: 0, oy: 0, kx: 0, ky: 0, mag: 0 };
@@ -398,7 +398,7 @@
       addRing(player.x, player.y, 24, 360, 0.6, '#ffd166', 5); addRing(player.x, player.y, 12, 240, 0.45, '#ff4d7d', 3);
       burst(player.x, player.y, '#ffd166', 26, 360);
       addDmg(player.x, player.y - 34, 0, true, 'FEVER!');
-      showBanner({ cls: 'evo', title: svg('star') + ' OVERDRIVE!', sub: '6초 광폭 피버 — 연사 +35% · 처치 골드 2배', hint: '피버 발동 누적 ' + feverCount + '회', dur: 1.9 });
+      showBanner({ cls: 'evo od', title: svg('star') + ' OVERDRIVE!', sub: '6초 광폭 피버 — 연사 +35% · 처치 골드 2배', hint: '피버 발동 누적 ' + feverCount + '회', dur: 1.9 });
     }
   }
   function updateFever(dt) {
@@ -414,7 +414,9 @@
     if (combo === 20 || combo === 50 || combo === 100 || combo === 200 || combo === 300) {
       addFever(combo >= 100 ? 18 : 8);
       if (!simulating) {
-        addDmg(player.x + rand(-10, 10), player.y - 36, 0, true, '×' + combo + ' COMBO!');
+        // v4.0.1: 월드 좌표 데미지 팝 대신 화면 고정 DOM 팝(#comboPop)으로 표시 —
+        // OVERDRIVE 배너(#banner)와 수직 영역을 완전히 분리해 절대 겹치지 않게 한다.
+        showComboPop('×' + combo + ' COMBO!');
         Sfx.play('crit'); shake = Math.max(shake, 3);
       }
     }
@@ -2539,7 +2541,7 @@
     stageTime = 0; runTime = 0; kills = 0; runGold = 0; runCores = 0; level = 1; xp = 0; xpNeed = xpNeedFor(1); pendingLv = 0; rerollsLeft = 1 + save.meta.reroll; revivesLeft = 2;
     runBossKills = 0; runTreasure = 0; bossFightHit = false; fieldDropT = rand(12, 20); hiddenDefeated = false;
     ultCharge = 0; activeUlt = null; chronoFreeze = 0; gravityT = 0; goldRushT = 0; blackoutT = 0; weatherT = rand(24, 36); lastWeather = '';
-    combo = 0; comboT = 0; comboMax = 0; fever = 0; feverT = 0; runFeverCount = 0; dashCd = 0; dashT = 0; slowT = 0; justFlashT = 0; justDodgeCount = 0;
+    combo = 0; comboT = 0; comboMax = 0; fever = 0; feverT = 0; runFeverCount = 0; dashCd = 0; dashT = 0; slowT = 0; justFlashT = 0; justDodgeCount = 0; hideComboPop();
     arena = null; goldDroneT = rand(16, 24); goldDroneSpawned = 0; chainBlasts.length = 0; rhythmShown = false; lastBossFrac = 0; retryTimer = 0; firstLvT = 0;
     if (!simulating && Sfx.bgmMode) Sfx.bgmMode('combat');
     stageCleared = false; clearTimer = 0; bossWarned = false; bossSpawned = false; elite1 = false; elite2 = false; eventT = 26; treasureT = 20; surgeT = 0; playerChill = 0; spawnT = 0.5;
@@ -5960,9 +5962,19 @@
   }
   function showBanner(o) {
     if (simulating || !o) return;
-    const b = $('banner'); b.className = ''; if (o.cls) b.classList.add(o.cls);
+    const b = $('banner'); b.className = ''; if (o.cls) String(o.cls).split(/\s+/).forEach(function (c) { if (c) b.classList.add(c); });
     $('bnTitle').innerHTML = o.title || ''; $('bnSub').textContent = o.sub || ''; $('bnHint').textContent = o.hint || '';
     void b.offsetWidth; b.classList.add('show'); bannerT = o.dur || 2.2;
+  }
+  /* v4.0.1: 콤보 마일스톤 텍스트(×20/×50/…)는 배너와 겹치지 않도록 화면 하단 고정 영역(#comboPop)에 표시 */
+  function showComboPop(txt) {
+    const el = $('comboPop'); if (!el) return;
+    el.textContent = txt;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    comboPopT = 1.05;
+  }
+  function hideComboPop() {
+    comboPopT = 0; const el = $('comboPop'); if (el) el.classList.remove('show');
   }
   function toast(msg) {
     const t = $('toast'); if (!t) return; t.textContent = msg; t.classList.add('show');
@@ -5994,22 +6006,33 @@
   /* ---------- v4.0: hull unlock conditions & progress ---------- */
   function legendEquipped() { let n = 0; const eq = save.equip.equipped; for (const sl of ['weapon', 'glove', 'plate', 'booster']) { const it = eq[sl]; if (it && it.g === 'legend') n++; } return n; }
   function hullOwned(hd) { return save.hulls.unlocked.indexOf(hd.id) >= 0; }
+  /* v4.0.1: 스테이지 클리어 조건의 진행도는 '최고 클리어 스테이지 / 목표 스테이지'로 계산한다.
+     (기존 maxStage 기준은 maxStage만 높고 cleared가 비어 있는 세이브에서 미달성인데도 100%로 꽉 찼음) */
+  function maxClearedStage() {
+    let m = 0; const cl = save.prog.cleared || {};
+    for (const k in cl) { const n = +k; if (cl[k] && n >= 1 && n <= 100 && n > m) m = n; }
+    return m;
+  }
+  function stageClearDenomPct(need, scale) {
+    if (save.prog.cleared[need]) return scale;
+    return Math.round(clamp(maxClearedStage() / need, 0, 1) * scale);
+  }
   function hullProgress(hd) {
     const total = hd.cost || 0;
     const c = hd.cond;
     if (!c) { const ok = save.cores >= total; return { condOk: true, ok: ok, need: 1, cur: 1, pct: 100, label: total ? ('코어 ' + fmt(Math.min(save.cores, total)) + '/' + fmt(total)) : '기본 기체' }; }
     if (c.type === 'kills') { const cur = Math.min(c.need, save.stats.kills || 0); const ok = cur >= c.need; return { condOk: ok, ok: ok && save.cores >= total, need: c.need, cur: cur, pct: Math.round(cur / c.need * 100), label: '누적 ' + fmt(cur) + '/' + fmt(c.need) + '킬' }; }
-    if (c.type === 'clear') { const cl = !!save.prog.cleared[c.need]; return { condOk: cl, ok: cl && save.cores >= total, need: 1, cur: cl ? 1 : 0, pct: cl ? 100 : Math.round(clamp((save.prog.maxStage - 1) / c.need, 0, 1) * 100), label: 'S' + c.need + (cl ? ' 클리어 ✓' : ' 미달성') }; }
+    if (c.type === 'clear') { const cl = !!save.prog.cleared[c.need]; return { condOk: cl, ok: cl && save.cores >= total, need: 1, cur: cl ? 1 : 0, pct: stageClearDenomPct(c.need, 100), label: 'S' + c.need + (cl ? ' 클리어 ✓' : ' 미달성') }; }
     if (c.type === 'boss') { const cur = Math.min(c.need, save.stats.bossKills || 0); const ok = cur >= c.need; return { condOk: ok, ok: ok && save.cores >= total, need: c.need, cur: cur, pct: Math.round(cur / c.need * 100), label: '보스 ' + cur + '/' + c.need }; }
     if (c.type === 'fever') { const cur = Math.min(c.need, save.stats.feverCount || 0); const ok = cur >= c.need; return { condOk: ok, ok: ok && save.cores >= total, need: c.need, cur: cur, pct: Math.round(cur / c.need * 100), label: '피버 ' + cur + '/' + c.need }; }
     if (c.type === 'clearLegend') {
       const cl = !!save.prog.cleared[c.need]; const lg = legendEquipped() > 0; const ok = cl && lg;
-      const pct = Math.round((cl ? 50 : clamp((save.prog.maxStage - 1) / c.need, 0, 1) * 50) + (lg ? 50 : 0));
+      const pct = Math.round(stageClearDenomPct(c.need, 50) + (lg ? 50 : 0));
       return { condOk: ok, ok: ok && save.cores >= total, need: 2, cur: (cl ? 1 : 0) + (lg ? 1 : 0), pct: pct, label: 'S' + c.need + (cl ? ' 클리어 ✓' : ' 미달성') + ' · 전설 장비 ' + (lg ? '1/1 ✓' : '0/1') };
     }
     if (c.type === 'clearOrBoss') {
       const cl = !!save.prog.cleared[c.need]; const bc = Math.min(c.boss, save.stats.bossKills || 0); const ok = cl || bc >= c.boss;
-      const pct = cl ? 100 : Math.round(clamp((save.prog.maxStage - 1) / c.need, 0, 1) * 50 + bc / c.boss * 50);
+      const pct = cl ? 100 : Math.round(stageClearDenomPct(c.need, 50) + bc / c.boss * 50);
       return { condOk: ok, ok: ok && save.cores >= total, need: c.boss, cur: bc, pct: pct, label: cl ? ('S' + c.need + ' 클리어 ✓') : ('S' + c.need + ' 미달성 · 보스 ' + bc + '/' + c.boss) };
     }
     return { condOk: true, ok: save.cores >= total, need: 1, cur: 1, pct: 100, label: '' };
@@ -6102,6 +6125,7 @@
     const sIdx = sectorIdxOf(selStage); SEC = D.SECTORS[sIdx]; variantIdx = sIdx; variant = D.VARIANTS[sIdx];
     $('lbGold').textContent = fmt(save.gold); $('lbCores').textContent = fmt(save.cores);
     const clearedN = Object.keys(save.prog.cleared).length;
+    hideComboPop();
     $('lbBest').textContent = '클리어 ' + clearedN + '/100' + (save.prog.endless.bestWave ? ' · 무한 W' + save.prog.endless.bestWave : '');
     const sh = $('lbShard'); if (sh) { if ((save.shard || 0) > 0) { sh.classList.remove('hidden'); sh.innerHTML = svg('core') + ' 제네시스 파편 ×' + save.shard; } else sh.classList.add('hidden'); }
     $('lbTitle').innerHTML = save.ach.title ? titleBadgeHtml(save.ach.title) : '<span class="no-title">칭호 없음 — 업적에서 장착</span>';
@@ -6677,6 +6701,7 @@
       if (retryTimer <= 0) { retryTimer = 0; if (rb0 && !$('result').classList.contains('hidden')) rb0.click(); }
     }
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('show'); }
+    if (comboPopT > 0) { comboPopT -= dt; if (comboPopT <= 0) { const cpEl = $('comboPop'); if (cpEl) cpEl.classList.remove('show'); } }
     render();
   }
 
@@ -6703,7 +6728,7 @@
       capsules: enemies.filter(function (e) { return e.capsule && !e.dead; }).map(function (e) { return { rarity: e.rarity, hp: Math.round(e.hp), maxHp: e.maxHp, t: Math.round(e.capT * 10) / 10 }; }),
       rift: { inRift: inRift, t: Math.round(riftT * 10) / 10, portal: !!riftPortal, portalT: riftPortal ? Math.round(riftPortal.t * 10) / 10 : 0, prompt: riftPromptOn, guards: enemies.filter(function (e) { return e.riftGuard && !e.dead; }).length },
       rhbSpawned: rhbSpawned, rhbCount: rhbCount, relicOffers: relicOffers.slice(), mastery: save.mastery, drones: save.drones,
-      combo: combo, comboMax: comboMax, comboT: Math.round(comboT * 100) / 100, fever: Math.round(fever * 10) / 10, feverT: Math.round(feverT * 100) / 100, feverCount: feverCount, runFeverCount: runFeverCount,
+      combo: combo, comboMax: comboMax, comboT: Math.round(comboT * 100) / 100, comboPop: comboPopT, fever: Math.round(fever * 10) / 10, feverT: Math.round(feverT * 100) / 100, feverCount: feverCount, runFeverCount: runFeverCount,
       dashCd: Math.round(dashCd * 100) / 100, slowT: slowT, arena: arena ? { x: arena.x, y: arena.y, r: arena.r } : null, goldDrones: goldDroneSpawned, chainBlasts: chainBlasts.length, retry: retryTimer, lastBossFrac: lastBossFrac, firstLvT: firstLvT,
       cardRarities: curCards.map(function (c) { return { kind: c.kind, rarity: c.rarity || null, badge: c.badge || '' }; })
     };
@@ -6769,6 +6794,12 @@
       else if (k === 'w' || k === 'arrowup') keys.up = false; else if (k === 's' || k === 'arrowdown') keys.down = false;
     });
     document.addEventListener('visibilitychange', function () { if (document.hidden && mode === 'playing') pauseGame(); });
+    // v4.0.1: iOS Safari / Pickle WebView — 무음 스위치·백그라운드 복귀(interrupted) 후에도
+    // 매 제스처마다 오디오 컨텍스트가 running이 아니면 다시 unlock한다 (1회성 해제·removeEventListener 금지).
+    ['touchstart', 'touchend', 'pointerdown', 'click'].forEach(function (evt) {
+      window.addEventListener(evt, function () { if (Sfx.needsUnlock && Sfx.needsUnlock()) Sfx.unlock(); }, { passive: true, capture: true });
+    });
+    window.addEventListener('pageshow', function () { if (Sfx.needsUnlock && Sfx.needsUnlock()) Sfx.unlock(); });
     // lobby buttons
     $('btnStart').addEventListener('click', function () { Sfx.unlock(); startRun(selStage); });
     $('stPrev').addEventListener('click', function () { Sfx.play('click'); if (selStage > 101) selStage--; else if (selStage === 101) selStage = 100; else selStage = Math.max(1, selStage - 1); refreshLobby(); });
@@ -6799,9 +6830,10 @@
     $('btnDaily').addEventListener('click', function () { renderDaily(); openSheet('sheetDaily'); });
     $('btnAch').addEventListener('click', function () { renderAch(); openSheet('sheetAch'); });
     $('btnBackup').addEventListener('click', openBackup);
-    $('btnSound').addEventListener('click', function () { save.set.sound = !save.set.sound; persist('set'); Sfx.setEnabled(save.set.sound); Sfx.play('click'); refreshLobby(); updateBgmBtns(); });
-    $('btnBgm').addEventListener('click', function () { save.set.bgm = !save.set.bgm; persist('set'); Sfx.bgmSetEnabled(save.set.bgm); if (save.set.bgm) Sfx.unlock(); Sfx.play('click'); refreshLobby(); updateBgmBtns(); });
-    $('pBgm').addEventListener('click', function () { save.set.bgm = !save.set.bgm; persist('set'); Sfx.bgmSetEnabled(save.set.bgm); if (save.set.bgm) Sfx.unlock(); Sfx.play('click'); updateBgmBtns(); });
+    // v4.0.1: 사운드/BGM 토글은 클릭 제스처 안에서 즉시 unlock + 확인용 click음을 재생(청음용)
+    $('btnSound').addEventListener('click', function () { save.set.sound = !save.set.sound; persist('set'); Sfx.unlock(); Sfx.setEnabled(save.set.sound); Sfx.play('click', { force: true }); refreshLobby(); updateBgmBtns(); });
+    $('btnBgm').addEventListener('click', function () { save.set.bgm = !save.set.bgm; persist('set'); Sfx.unlock(); Sfx.bgmSetEnabled(save.set.bgm); Sfx.play('click', { force: true }); refreshLobby(); updateBgmBtns(); });
+    $('pBgm').addEventListener('click', function () { save.set.bgm = !save.set.bgm; persist('set'); Sfx.unlock(); Sfx.bgmSetEnabled(save.set.bgm); Sfx.play('click', { force: true }); updateBgmBtns(); });
     $('btnHangar').addEventListener('click', function () { renderHangar(); openSheet('sheetHangar'); });
     $('hgClose').addEventListener('click', closeSheets);
     $('hgList').addEventListener('click', function (e) { const b = e.target.closest('[data-hg]'); if (b) hullCardClick(b.dataset.hg); });
